@@ -34,7 +34,7 @@ nav button.on{color:#fff;border-color:#ff5a1f}
 <div id="m"><h1>SNOW RALLY</h1>
 <nav></nav><div id="panel"></div>
 <div id="foot"><button id="go">Largar</button><button id="res" hidden>Continuar</button></div>
-<div id="opts"><select id="mode"><option value="time">Contra o cronômetro</option><option value="champ">Campeonato, 5 etapas</option><option value="ai">Contra adversários</option><option value="free">Modo livre</option></select><select id="trk"></select><select id="light"><option value="0">Fim de tarde</option><option value="1">Pôr do sol</option></select><select id="car"></select><input id="paint" value="#1452c8"><input id="rim" value="#d9a62e"><select id="dec"><option value="3">01 Azul Montanha</option><option value="4">02 Vermelho Racing</option><option value="5">03 Verde Veloz</option><option value="6">04 Amarelo Raio</option><option value="7">05 Roxo Nevasca</option><option value="1">Faixas duplas</option><option value="2">Faixa lateral</option><option value="0">Sem adesivos</option></select></div></div>
+<div id="opts"><select id="mode"><option value="time">Contra o cronômetro</option><option value="champ">Campeonato, 5 etapas</option><option value="ai">Contra adversários</option><option value="free">Modo livre</option></select><select id="trk"></select><select id="light"><option value="0">Fim de tarde</option><option value="1">Pôr do sol</option></select><select id="car"></select><input id="paint" value="#1452c8"><input id="rim" value="#d9a62e"><select id="wheel"><option value="0">Padrão</option><option value="1">Douradas</option><option value="2">Neon</option></select><select id="dec"><option value="3">01 Azul Montanha</option><option value="4">02 Vermelho Racing</option><option value="5">03 Verde Veloz</option><option value="6">04 Amarelo Raio</option><option value="7">05 Roxo Nevasca</option><option value="1">Faixas duplas</option><option value="2">Faixa lateral</option><option value="0">Sem adesivos</option></select></div></div>
 <button class="t" id="bl" aria-label="Esquerda">◀</button><button class="t" id="br" aria-label="Direita">▶</button><button class="t" id="bh">Freio de mão</button><button class="t" id="bb">Freio / Ré</button><button class="t" id="bg">Acelerar</button><button class="t" id="bc">Câmera</button><button class="t" id="bm">Pausa</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script>
@@ -119,7 +119,7 @@ function paintLivery(n){const[c,g]=cv(512,512),[base,alt]=SKIN[n];g.fillStyle=ba
 function plate(n){const[c,g]=cv(128,160);g.fillStyle="#fff";g.fillRect(0,0,128,160);g.fillStyle="#111";g.fillRect(0,0,128,34);g.fillStyle="#d8161f";g.fillRect(8,10,44,14);g.fillStyle="#111";g.font="italic 900 92px Arial Narrow,Arial";g.textAlign="center";g.fillText("0"+(n+1),64,132);return c}
 const skinTex=n=>cache[n]||(cache[n]=[tex(paintLivery(n)),tex(plate(n))]);
 function project(geo,Lm,ox,oy,oz){const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.position,n=g.attributes.normal,uv=[];for(let i=0;i<p.count;i++){const x=p.getX(i)+ox,y=p.getY(i)+oy,z=p.getZ(i)+oz,side=Math.abs(n.getX(i))>Math.abs(n.getY(i));uv.push((z+Lm)/(2*Lm),side?.5+.5*clamp((y-.3)/1.3,0,1):.5*clamp((x+1)/2,0,1))}g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));return g}
-function makeCar(ci,paint,rim,dec){const c=CARS[ci],g=new T.Group(),L=c.len/2,skin=dec>=3?dec-3:-1,type=[0,1,2][ci],lift=type==1?.1:0,pm=new T.MeshPhysicalMaterial({color:skin<0?paint:0xffffff,map:skin<0?null:skinTex(skin)[0],metalness:.55,roughness:.38,clearcoat:1,clearcoatRoughness:.06}),glass=M(0x0b141c,{metalness:.9,roughness:.08}),blk=M(0x0d0e10,{roughness:.95}),wm=M(0xf2f2f2,{roughness:.4});
+function makeCar(ci,paint,rim,dec,wheel){const c=CARS[ci],g=new T.Group(),L=c.len/2,skin=dec>=3?dec-3:-1,type=[0,1,2][ci],lift=type==1?.1:0,pm=new T.MeshPhysicalMaterial({color:skin<0?paint:0xffffff,map:skin<0?null:skinTex(skin)[0],metalness:.55,roughness:.38,clearcoat:1,clearcoatRoughness:.06}),glass=M(0x0b141c,{metalness:.9,roughness:.08}),blk=M(0x0d0e10,{roughness:.95}),wm=M(0xf2f2f2,{roughness:.4});
  const add=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y+lift,z);if(m==pm)o.geometry=project(geo,L,x,y,z);o.castShadow=true;g.add(o);return o};
  const ex=(p,w)=>{const s=new T.Shape();p.forEach((q,i)=>i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1]));const e=new T.ExtrudeGeometry(s,{depth:w,bevelSize:.09,bevelThickness:.12,bevelSegments:3});e.translate(0,0,-w/2);e.rotateY(-Math.PI/2);return e};
  const body=add(ex([[-L,.4],[L-.15,.4],[L,.62],[L-.1,.82],[L*.38,1.02],[-L*.8,1.06],[-L,.95]],1.7),pm,0,0,0);
@@ -136,7 +136,7 @@ function makeCar(ci,paint,rim,dec){const c=CARS[ci],g=new T.Group(),L=c.len/2,sk
  if(dec==1)[-.25,.25].forEach(x=>{add(new T.BoxGeometry(.16,.02,L*.5),wm,x,1.66,-L*.21);add(new T.BoxGeometry(.16,.02,L*.5),wm,x,1.09,L*.67).rotation.x=.17});
  if(dec==2)[-.99,.99].forEach(x=>add(new T.BoxGeometry(.03,.18,L*1.5),wm,x,.78,0));
  const sh=new T.Mesh(new T.PlaneGeometry(2.8,c.len+1.2),blob);sh.rotation.x=-Math.PI/2;sh.position.y=.09;g.add(sh);
- const wheels=[],rm=M(skin<0?rim:"#1b1d21",{metalness:.8,roughness:.3});
+ const wheels=[],rm=wheel==1?M(0xe0ac2b,{metalness:1,roughness:.2}):wheel==2?new T.MeshBasicMaterial({color:0x35e0ff}):M(rim,{metalness:.8,roughness:.3});
  [[-.95,L*.64],[.95,L*.64],[-.95,-L*.64],[.95,-L*.64]].forEach(([x,z],i)=>{const h=new T.Group(),w=new T.Group();h.position.set(x,.42+lift*.6,z);if(lift)h.scale.setScalar(1.15);
   const cyl=(r,d,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,d,20),m);o.rotation.z=Math.PI/2;o.castShadow=true;w.add(o)};cyl(.43,.34,blk);cyl(.25,.36,rm);
   for(let k=0;k<3;k++){const s=new T.Mesh(new T.BoxGeometry(.38,.07,.5),blk);s.rotation.x=k*Math.PI/3;w.add(s)}
@@ -187,7 +187,7 @@ function world(ti){tk=TR[ti];if(sc)sc.traverse(o=>o.geometry&&o.geometry.dispose
  const mg=new T.BufferGeometry();mg.setAttribute("position",new T.BufferAttribute(new Float32Array(3000*18),3));marks=new T.Mesh(mg,new T.MeshBasicMaterial({color:0x536b80,transparent:true,opacity:.5,side:T.DoubleSide,depthWrite:false}));marks.frustumCulled=false;sc.add(marks);mi=0}
 
 function reset(c,i,off){const a=pts[i],b=pts[(i+1)%600];c.hd=Math.atan2(b.x-a.x,b.z-a.z);c.x=a.x+Math.cos(c.hd)*off;c.z=a.z-Math.sin(c.hd)*off;c.vx=c.vz=0;c.idx=i;c.m0=c.m1=0}
-function setup(menu){const ti=+$("trk").value;world(menu?ti:ti);me=makeCar(+$("car").value,$("paint").value,$("rim").value,+$("dec").value);cars=[me];
+function setup(menu){const ti=+$("trk").value;world(menu?ti:ti);me=makeCar(+$("car").value,$("paint").value,$("rim").value,+$("dec").value,+$("wheel").value);cars=[me];
  const m=$("mode").value;if(!menu&&(m=="ai"||m=="champ"))[3,4,5,6,7].filter(d=>d!=+$("dec").value).slice(0,3).forEach((d,i)=>{const c=makeCar(i,"#fff","#111",d);c.ai={off:[-2.5,2.5,0][i],k:.82+i*.04};cars.push(c)});
  cars.forEach((c,i)=>{sc.add(c.g);const start=(600-i*3)%600;reset(c,start,i?(i%2?2.5:-2.5):0);c.prog=i?-i*3:0});
  if(tk.night){const s=new T.SpotLight(0xfff0d0,2.5,120,.55,.6);s.position.set(0,1.2,2);s.target.position.set(0,0,30);me.g.add(s,s.target)}
@@ -207,7 +207,7 @@ function openMenu(){if(state=="menu")return;setTimeout(menu);release();state="me
 function play(){state="run";$("m").hidden=true;document.activeElement.blur();touch(1)}
 $("go").onclick=()=>{champ=$("mode").value=="champ";if(champ){stage=0;$("trk").value=0;cars.pts=[0,0,0,0];table=[0,0,0,0]}setup();play()};
 $("res").onclick=play;let table=[0,0,0,0],nextStage=0;
-["light","mode","car","paint","rim","dec","trk"].forEach(id=>$(id).onchange=()=>{$("res").hidden=true;setup(true)});
+["light","mode","wheel","car","paint","rim","dec","trk"].forEach(id=>$(id).onchange=()=>{$("res").hidden=true;setup(true)});
 
 function hit(c,nx,nz,power){if(power<4)return;c.dmg=Math.min(100,c.dmg+power*.7);if(c==me)shake=Math.min(1,power/20);
  const lx=nx*Math.cos(c.hd)-nz*Math.sin(c.hd),lz=nx*Math.sin(c.hd)+nz*Math.cos(c.hd),p=c.body.geometry.attributes.position;
@@ -245,11 +245,12 @@ function drive(c,dt){const w=tk.w/2,fx=Math.sin(c.hd),fz=Math.cos(c.hd),rx=fz,rz
 
 const fmt=t=>(t/60|0)+":"+(t%60).toFixed(2).padStart(5,"0");
 function finish(){me.done=1;const place=1+cars.filter(c=>c!=me&&c.prog>=600).length;let s="Tempo "+fmt(time);
- if(cars.length>1)s+=" · "+place+"º lugar";
- else try{const k="sr"+$("trk").value,b=+localStorage.getItem(k)||0;if($("mode").value=="time"){if(!b||time<b){localStorage.setItem(k,time);s+=" · novo recorde!"}else s+=" · recorde "+fmt(b)}}catch(e){}
+ let rec=false;if(cars.length>1)s+=" · "+place+"º lugar";
+ else try{const k="sr"+$("trk").value,b=+localStorage.getItem(k)||0;if($("mode").value=="time"){if(!b||time<b){rec=true;localStorage.setItem(k,time);s+=" · novo recorde!"}else s+=" · recorde "+fmt(b)}}catch(e){}
  if(champ){const order=[...cars].sort((a,b)=>b.prog-a.prog);order.forEach((c,i)=>table[cars.indexOf(c)]+=[10,6,4,2][i]);s+=" · "+table[0]+" pts (rivais "+table.slice(1).join(", ")+")";
   if(stage<4){nextStage=4;s+=" · próxima etapa em instantes"}else s+=table[0]>=Math.max(...table)?" · CAMPEÃO!":" · fim do campeonato"}
  if($("mode").value=="ai"&&place==1)s+=addWin();else if(champ&&s.includes("CAMPEÃO"))s+=addWin();
+ s+=pay(cars.length>1?[100,60,30,30][place-1]:rec?100:30);if(champ&&s.includes("CAMPEÃO"))s+=pay(500);
  msg=s+" · toque em Pausa ou Esc para o menu"}
 
 function ui(){const W=innerWidth,Hh=innerHeight,g=x2;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,Hh);if(state=="menu")return;const free=$("mode").value=="free",cs=getComputedStyle($("safe")),sl=Math.max(14,parseFloat(cs.paddingLeft)||0),sr=Math.max(14,parseFloat(cs.paddingRight)||0),st=parseFloat(cs.paddingTop)||0,sb=parseFloat(cs.paddingBottom)||0,isT="ontouchstart"in window;
@@ -290,7 +291,7 @@ function render(){const u=post.u,on=state!="menu",fx=Math.sin(me.hd),fz=Math.cos
  cam.updateMatrixWorld();sssU.sssDir.value.copy(sunDir).transformDirection(cam.matrixWorldInverse);
  ren.setRenderTarget(post.rt);ren.render(sc,cam);ren.setRenderTarget(null);
  u.iv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse);u.cp.value.copy(cam.position);u.lp.value.set(p.x+fx*2.3,p.y+.72,p.z+fz*2.3);u.ld.value.set(fx,-.07,fz).normalize();u.rt.value.set(fz,0,-fx);
- u.beam.value=[0,.45,1][light];u.warm.value=light==1?1:0;u.time.value=clock%100;u.blur.value=on&&camMode<2?clamp((me.sp-14)/40,0,1):0;
+ u.beam.value=0;u.warm.value=light==1?1:0;u.time.value=clock%100;u.blur.value=on&&camMode<2?clamp((me.sp-14)/40,0,1):0;
  const q=V(p.x,p.y+.8,p.z).project(cam);u.car.value.set(q.x*.5+.5,q.y*.5+.5);ren.render(post.s,post.c)}
 let last=0,clock=0;const look=V(0,0,0);
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)/1000||.016);last=now;clock+=dt;
@@ -312,14 +313,22 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)
  const s=spray.geometry.attributes.position;spray.d.forEach((d,i)=>{if(d[3]<=0)return;d[3]-=dt;d[1]-=7*dt;s.setXYZ(i,s.getX(i)+d[0]*dt,d[3]>0?s.getY(i)+d[1]*dt:-999,s.getZ(i)+d[2]*dt)});s.needsUpdate=true;
  sun.position.copy(sunDir).multiplyScalar(140).add(p);sun.target.position.copy(p);
  sky.position.copy(cam.position);reflect();render();ui()}
-const TABS=[["Corrida",[["Modo","mode"]]],["Pista",[["Circuito","trk"],["Luz","light"]]],["Carro",[["Modelo","car"]]],["Oficina",[["Pintura","paint"],["Rodas","rim"],["Skin (a cor da pintura vale sem skin)","dec"]]]],SW={paint:["#1452c8","#d8232a","#f2c400","#e8ebee","#12161c","#0f7a4a"],rim:["#d9a62e","#c9ced3","#22252a","#f2f2f2","#d8232a"]};let tab=0;
-const UNL={ai:0,time:2,free:3,champ:5},ICE=[[150,185],[390,422]];let wins=0,mans=[];try{wins=+localStorage.getItem("srWins")||0}catch(e){}
+const TABS=[["Corrida",[["Modo","mode"]]],["Pista",[["Circuito","trk"],["Luz","light"]]],["Carro",[["Modelo","car"]]],["Oficina",[["Pintura","paint"],["Rodas","rim"],["Rodas especiais","wheel"],["Skin (a cor da pintura vale sem skin)","dec"]]]],SW={paint:["#1452c8","#d8232a","#f2c400","#e8ebee","#12161c","#0f7a4a"],rim:["#1b1d21","#d9a62e","#c9ced3","#22252a","#f2f2f2","#d8232a"]};let tab=0;
+const UNL={ai:0,time:0,free:3,champ:5},ICE=[[150,185],[390,422]];let wins=0,mans=[];try{wins=+localStorage.getItem("srWins")||0}catch(e){}
 function addWin(){const novos=Object.keys(UNL).filter(k=>UNL[k]==wins+1);wins++;try{localStorage.setItem("srWins",wins)}catch(e){}
  return " · vitória "+wins+(novos.length?" · NOVO MODO: "+[...$("mode").options].find(o=>o.value==novos[0]).text:"")}
+const PRICE={"car:0":400,"car:1":800,"dec:5":150,"dec:6":150,"dec:7":150,"wheel:1":150,"wheel:2":150};let coins=0,own=[],pend="",saved={car:"2",dec:"3",rim:"#1b1d21"};
+try{coins=+localStorage.getItem("srCoins")||0;own=JSON.parse(localStorage.getItem("srOwn"))||[];Object.assign(saved,JSON.parse(localStorage.getItem("srSel")))}catch(e){}
+function store(){try{localStorage.setItem("srCoins",coins);localStorage.setItem("srOwn",JSON.stringify(own));localStorage.setItem("srSel",JSON.stringify(saved))}catch(e){}}
+function pay(n){let t=" · +"+n+" moedas";coins+=n;try{if(!localStorage.getItem("srGift")){localStorage.setItem("srGift",1);coins+=150;t+=" · presente: +150"}}catch(e){}store();return t}
 function menu(){const n=document.querySelector("nav"),P=$("panel");n.textContent=P.textContent="";const el=(par,tag,cls,text,fn)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;if(fn)e.onclick=fn;par.appendChild(e);return e};
  TABS.forEach(([name],i)=>el(n,"button",i==tab?"on":"",name,()=>{tab=i;menu();P.scrollTop=0}));
- TABS[tab][1].forEach(([label,id])=>{el(P,"h2","",label);const sel=$(id),pick=v=>{sel.value=v;sel.onchange();menu()};
+ TABS[tab][1].forEach(([label,id])=>{el(P,"h2","",label);const sel=$(id),pick=v=>{pend="";sel.value=v;sel.onchange();if(id!="mode"){saved[id]=v;store()}menu()};
   if(SW[id])SW[id].forEach(c=>{const b=el(P,"button","sw"+(sel.value==c?" on":""),"",()=>pick(c));b.style.background=c;b.setAttribute("aria-label",label+" "+c)});
-  else[...sel.options].forEach(o=>{const need=id=="mode"?UNL[o.value]:0,lock=wins<need,b=el(P,"button","c"+(sel.value==o.value?" on":""),lock?"🔒 "+o.text+" ("+wins+"/"+need+" vitórias)":o.text,lock?null:()=>pick(o.value));b.disabled=lock;if(lock)b.style.opacity=.45})})}
-$("mode").value="ai";menu();setup(true);requestAnimationFrame(loop);
+  else[...sel.options].forEach(o=>{const key=id+":"+o.value,price=own.includes(key)?0:PRICE[key]||0,need=id=="mode"?UNL[o.value]:0,lock=wins<need;
+   const text=lock?"🔒 "+o.text+" ("+wins+"/"+need+" vitórias)":price?(pend==key?"Comprar por "+price+"? Toque de novo":"🔒 "+o.text+" · "+price+" moedas"):o.text;
+   const b=el(P,"button","c"+(sel.value==o.value?" on":""),text,()=>{if(lock)return;if(!price)return pick(o.value);if(coins<price)return;if(pend!=key){pend=key;return menu()}coins-=price;own.push(key);pick(o.value)});
+   b.disabled=lock||coins<price;if(b.disabled)b.style.opacity=.45})});
+ el(P,"h2","","🪙 "+coins+" moedas")}
+$("mode").value="ai";for(const k in saved)$(k).value=saved[k];menu();setup(true);requestAnimationFrame(loop);
 </script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
